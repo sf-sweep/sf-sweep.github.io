@@ -1,0 +1,60 @@
+name: Refresh city data
+
+# On the 1st and 15th of each month (about every two weeks): pull the city's data, rebuild index.html,
+# check it, commit it to main and ask GitHub Pages to republish. Run it by hand from the Actions tab too.
+on:
+  schedule:
+    - cron: '17 13 1,15 * *'        # 13:17 UTC = 5:17 AM PST / 6:17 AM PDT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Pull the city data and rebuild index.html
+        run: |
+          set -e
+          for step in pull extend tickets curbs danger whites assemble; do
+            echo "::group::$step"
+            python -I build/$step.py || { echo "::error::build/$step.py failed"; exit 1; }
+            echo "::endgroup::"
+          done
+
+      - name: Check the page against the last published one
+        run: python -I build/check.py
+
+      - name: Commit and push
+        id: push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "No change to publish."
+            exit 0
+          fi
+          span=$(python -c "import json; w = json.load(open('data/raw/WINDOW.json')); print(w['from'], 'to', w['to'])")
+          git commit -m "Data refresh $(date -u +%Y-%m-%d): tickets $span"
+          git push
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+
+      - name: Ask GitHub Pages to republish
+        if: steps.push.outputs.pushed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request refused; the push itself normally republishes."
