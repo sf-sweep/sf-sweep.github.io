@@ -1,10 +1,11 @@
 name: Refresh city data
 
-# On the 1st and 15th of each month (about every two weeks): pull the city's data, rebuild index.html,
+# On the 1st of each month: pull the city's data, rebuild index.html,
 # check it, commit it to main and ask GitHub Pages to republish. Run it by hand from the Actions tab too.
 on:
   schedule:
-    - cron: '17 13 1,15 * *'        # 13:17 UTC = 5:17 AM PST / 6:17 AM PDT
+    - cron: '17 13 1 * *'           # 13:17 UTC = 5:17 AM PST / 6:17 AM PDT. Monthly, not every 2 months: GitHub turns
+                                     # off a public repo's schedules after 60 days without a commit
   push:                              # a change to the build itself rebuilds the page at once
     branches: [main]
     paths: ['build/**', '.github/workflows/refresh.yml']

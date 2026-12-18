@@ -31,14 +31,14 @@ Thanksgiving and Christmas; time limits, permit areas and daytime sweeping are o
 | `data/raw/` | The pulled source files (gzip). Re-created by `build/pull.py`. |
 | `data/` | Intermediate build outputs (bundle, curb rules, ticket metrics, white zones). |
 | `archive/` | `index-original.html` (the first download) and `index-v1-use-my-location.html` (before the parking layers; `build/extend.py` reads its street bundle, so the repo keeps it). |
-| `.github/workflows/refresh.yml` | (repo only) The GitHub Action that refreshes the data on the 1st and 15th of each month. |
+| `.github/workflows/refresh.yml` | (repo only) The GitHub Action that refreshes the data on the 1st of each month. |
 
 ## Publish
 
 The repo `sf-sweep/sf-sweep.github.io` holds the page (`index.html`), the build scripts and the Action. GitHub Pages
 serves it over HTTPS, which "Use my location" needs.
 
-**Automatic refresh:** the Action "Refresh city data" runs on GitHub on the 1st and 15th of each month (13:17 UTC), and
+**Automatic refresh:** the Action "Refresh city data" runs on GitHub on the 1st of each month (13:17 UTC), and
 whenever a change to `build/` or the workflow is pushed. It
 runs the steps below, then `build/check.py`, then commits `index.html` to `main` and asks Pages to republish. Nothing
 runs on this laptop. To run it now: the repo's Actions tab, "Refresh city data", "Run workflow". A failed check stops
