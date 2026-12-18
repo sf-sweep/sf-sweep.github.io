@@ -24,19 +24,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
 
       - name: Pull the city data and rebuild index.html
         run: |
-          set -e
+          # each step's last lines go into the error message on a failure, readable without signing in
           for step in pull extend tickets curbs danger whites assemble; do
             echo "::group::$step"
-            python -I build/$step.py || { echo "::error::build/$step.py failed"; exit 1; }
+            if python -I build/$step.py > "$RUNNER_TEMP/step.log" 2>&1; then ok=1; else ok=0; fi
+            cat "$RUNNER_TEMP/step.log"
             echo "::endgroup::"
+            if [ "$ok" = 0 ]; then
+              tail -n 25 "$RUNNER_TEMP/step.log" | python -c "import sys; t = sys.stdin.read().strip().replace('%', '%25').replace('\r', '').replace('\n', '%0A'); print('::error title=build/$step.py failed::' + t)"
+              exit 1
+            fi
           done
 
       - name: Check the page against the last published one
