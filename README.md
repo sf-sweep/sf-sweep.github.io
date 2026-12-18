@@ -38,7 +38,8 @@ Thanksgiving and Christmas; time limits, permit areas and daytime sweeping are o
 The repo `sf-sweep/sf-sweep.github.io` holds the page (`index.html`), the build scripts and the Action. GitHub Pages
 serves it over HTTPS, which "Use my location" needs.
 
-**Automatic refresh:** the Action "Refresh city data" runs on GitHub on the 1st and 15th of each month (13:17 UTC). It
+**Automatic refresh:** the Action "Refresh city data" runs on GitHub on the 1st and 15th of each month (13:17 UTC), and
+whenever a change to `build/` or the workflow is pushed. It
 runs the steps below, then `build/check.py`, then commits `index.html` to `main` and asks Pages to republish. Nothing
 runs on this laptop. To run it now: the repo's Actions tab, "Refresh city data", "Run workflow". A failed check stops
 the run before it commits, so the site keeps the last good page; GitHub emails the repo owner about a failed run.

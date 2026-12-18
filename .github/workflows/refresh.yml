@@ -5,6 +5,9 @@ name: Refresh city data
 on:
   schedule:
     - cron: '17 13 1,15 * *'        # 13:17 UTC = 5:17 AM PST / 6:17 AM PDT
+  push:                              # a change to the build itself rebuilds the page at once
+    branches: [main]
+    paths: ['build/**', '.github/workflows/refresh.yml']
   workflow_dispatch:
 
 permissions:
